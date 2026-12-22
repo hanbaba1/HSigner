@@ -112,7 +112,7 @@ struct AutoSignView: View {
     @State private var showingDownloadCenter: Bool = false
     @State private var showingSponsorSheet: Bool = false
     @AppStorage("gnoix_onboarding_completed_v1") private var hasCompletedOnboarding: Bool = false
-    @State private var hasSkippedExternalCertOnboarding: Bool = false
+    @AppStorage("hsigner_skipped_external_cert_onboarding_v1") private var hasSkippedExternalCertOnboarding: Bool = false
     @State private var showingFullScreenOnboarding: Bool = false
     @AppStorage("gnoix_host_id_migration_seen_v1") private var hasSeenHostIdMigration: Bool = false
     @AppStorage("gnoix_dismiss_host_identity_migration") private var dismissHostIdentityMigration: Bool = false
