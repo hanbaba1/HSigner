@@ -1312,6 +1312,20 @@ public final class GnoixContainerManager: ObservableObject {
     @discardableResult
     @MainActor
     public func syncCertificateWithAutoHostResignFallback(forceRefresh: Bool = false) async -> (success: Bool, message: String) {
+        // H签名修复：先走纯本地同步。宿主已用用户自有证书签名、且 App 内已导入同一张
+        // P12 时，syncCertificateFromAppleID 的本地优先级（Keychain/Documents/证书库）
+        // 按 SHA1 对齐即可完成免 JIT 同步，完全不需要回环通道重装宿主。
+        // 旧逻辑无条件重签重装宿主，外部签名宿主没有配对文件必然失败、反复重试也无用。
+        let localRes = await syncCertificateFromAppleID(forceRefresh: forceRefresh, silent: true)
+        if localRes.success {
+            Self.invalidateDiagnosisCache()
+            return localRes
+        }
+        if AutoSignManager.shared.hasCustomCertificate {
+            // 已导入自有证书但与宿主签名证书不一致：回环重装救不了，
+            // 直接给出可执行结论，避免一直转圈失败。
+            return (false, "已导入的证书与当前宿主签名证书不一致，免 JIT 同步无法对齐。\n\n请用导入的这套证书重新签名安装本软件（全能签/在线签名均可，别勾移除扩展），装好后打开再点同步即可，不需要登录苹果 ID。")
+        }
         self.isProcessing = true
         self.progressText = "正在直接重签并重装宿主以同步免 JIT 证书..."
         self.progressValue = 0.3
