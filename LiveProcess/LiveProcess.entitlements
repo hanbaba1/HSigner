@@ -4,6 +4,14 @@
 <dict>
 	<key>com.apple.developer.kernel.increased-memory-limit</key>
 	<true/>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.5b9abdc7768c11f8.1</string>
+		<string>group.5b9abdc7768c11f8.2</string>
+		<string>group.5b9abdc7768c11f8.3</string>
+		<string>group.5b9abdc7768c11f8.4</string>
+		<string>group.5b9abdc7768c11f8.5</string>
+	</array>
 	<key>get-task-allow</key>
 	<true/>
 	<key>keychain-access-groups</key>
