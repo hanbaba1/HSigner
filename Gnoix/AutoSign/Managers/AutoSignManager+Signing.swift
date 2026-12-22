@@ -1458,6 +1458,13 @@ extension AutoSignManager {
               let plist = (try? PropertyListSerialization.propertyList(from: plistData, options: [], format: nil)) as? [String: Any] else {
             return false
         }
+        // H签名：宿主描述文件带用户自有证书的 App Group 时，视为自己的证书，
+        // 不再判定为外部跳板证书、不再强制弹个人版安装引导。
+        if let entitlements = plist["Entitlements"] as? [String: Any],
+           let groups = entitlements["com.apple.security.application-groups"] as? [String],
+           groups.contains(where: { $0.hasPrefix("group.5b9abdc7768c11f8.") }) {
+            return false
+        }
         if (plist["ProvisionsAllDevices"] as? Bool) == true {
             return true
         }
